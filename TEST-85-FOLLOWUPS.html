@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TEST-85 follow-ups — Admin reports, deletion reasons, certificates, dark mode</title>
+  <style>
+    :root { --bg: #f6f7f4; --card: #fff; --ink: #1a1f1c; --muted: #5b665f; --line: #d9e0da; --green: #1f7a4d; --green-bg: #e6f4ec; --amber: #9a6200; --amber-bg: #fff4dc; --red: #a8322d; --red-bg: #fbe9e7; --blue: #1d4e89; --blue-bg: #e8f0fb; --shadow: 0 10px 30px rgba(26, 31, 28, 0.06); --font: "Segoe UI", system-ui, sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--font); color: var(--ink); background: radial-gradient(circle at top left, #eef5ff 0, transparent 28%), var(--bg); line-height: 1.5; }
+    .wrap { max-width: 940px; margin: 0 auto; padding: 28px 18px 64px; }
+    header.hero { background: linear-gradient(135deg, #173a2f 0%, #1d4e89 100%); color: #fff; border-radius: 22px; padding: 28px; box-shadow: var(--shadow); margin-bottom: 22px; }
+    header.hero h1 { margin: 0 0 8px; font-size: clamp(1.5rem, 3vw, 2rem); }
+    header.hero p { margin: 0; opacity: 0.92; }
+    header.hero a { color: #fff; }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .pill { font-size: 0.82rem; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.16); }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px 20px; box-shadow: var(--shadow); margin-bottom: 14px; }
+    h2 { margin: 0 0 10px; font-size: 1.15rem; }
+    h3 { margin: 16px 0 6px; font-size: 1rem; }
+    p { margin: 0 0 10px; }
+    .muted { color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
+    th, td { text-align: left; padding: 8px 10px; border-top: 1px solid var(--line); vertical-align: top; }
+    th { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); border-top: 0; }
+    .tag { display: inline-block; font-size: 0.78rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+    .tag.done { background: var(--green-bg); color: var(--green); }
+    .tag.test { background: var(--amber-bg); color: var(--amber); }
+    .tag.locked { background: var(--red-bg); color: var(--red); }
+    .tag.info { background: var(--blue-bg); color: var(--blue); }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .box { border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+    .box.test { border-color: #f0d59a; background: #fffbf1; }
+    .box.live { border-color: #efc2bd; background: #fff7f6; }
+    .box ul { margin: 6px 0 0; padding-left: 18px; }
+    pre { background: #111a16; color: #e7f2ea; border-radius: 12px; padding: 12px 14px; overflow-x: auto; font-size: 0.85rem; margin: 6px 0 12px; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88rem; overflow-wrap: anywhere; }
+    pre code { overflow-wrap: normal; }
+    p code, td code, li code { background: #eef1ee; padding: 1px 5px; border-radius: 5px; overflow-wrap: anywhere; }
+    svg { width: 100%; height: auto; display: block; }
+    .src { display: grid; grid-template-columns: 210px 1fr; gap: 6px 12px; align-items: center; font-size: 0.92rem; }
+    .bar { height: 14px; border-radius: 7px; background: linear-gradient(90deg, #1d4e89, #3b7bd0); }
+    ol.steps { margin: 0; padding-left: 20px; }
+    ol.steps li { margin-bottom: 12px; }
+    label.check { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--line); }
+    label.check:first-of-type { border-top: 0; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <h1>TEST-85 follow-ups</h1>
+      <p>Fixes from testing TEST-85 on staging: IW admins can open an organisation's reports, deleted users show why they were deleted, IOSH certificates get their Deleted tab back and their PDF is really removed, and dark mode is dark.</p>
+      <div class="pills">
+        <span class="pill">Admin reports</span>
+        <span class="pill">Deletion reason</span>
+        <span class="pill">IOSH certificate tabs + S3 delete</span>
+        <span class="pill">Dark mode</span>
+      </div>
+      <p style="margin-top: 12px;"><a href="index.html">All guides</a> · <a href="TEST-85-DELETION-CAUSE.html">TEST-85 main guide</a> · <a href="https://github.com/IWUniverse/compliance/pull/726">PR #726</a></p>
+    </header>
+
+    <section class="card">
+      <h2>Before you start (developer)</h2>
+      <ol class="steps">
+        <li>Merge PR #726 into <code>staging</code>, rebuild the staging server, then run:
+          <pre>php artisan migrate</pre>
+          This adds two admin permissions and the <strong>Reports</strong> item under Organisation in the admin menu.</li>
+        <li>Testers need <strong>two browsers or windows</strong>: one signed in to the admin portal (Microsoft) and one Incognito window for the organisation portal. Both portals share one sign-in per browser.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>1. Reports for IW admins</h2>
+      <p>IW admins can now open any organisation's reports from the admin portal. Reports belong to one organisation, so you choose the organisation first.</p>
+      <svg viewBox="0 0 900 150" role="img" aria-label="Admin reports flow: menu, choose organisation, custom reports, build and preview">
+        <defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b665f"/></marker></defs>
+        <g font-size="13" text-anchor="middle">
+          <rect x="10" y="40" width="190" height="70" rx="12" fill="#e8f0fb" stroke="#1d4e89"/>
+          <text x="105" y="68" font-weight="600" fill="#1d4e89">Admin → Organisation</text>
+          <text x="105" y="88" fill="#1a1f1c">→ Reports</text>
+          <rect x="235" y="40" width="190" height="70" rx="12" fill="#fff4dc" stroke="#9a6200"/>
+          <text x="330" y="68" font-weight="600" fill="#9a6200">Choose an organisation</text>
+          <text x="330" y="88" fill="#1a1f1c">(e.g. Dunnewin United)</text>
+          <rect x="460" y="40" width="190" height="70" rx="12" fill="#e6f4ec" stroke="#1f7a4d"/>
+          <text x="555" y="68" font-weight="600" fill="#1f7a4d">Custom reports</text>
+          <text x="555" y="88" fill="#1a1f1c">list · profiles</text>
+          <rect x="685" y="40" width="200" height="70" rx="12" fill="#fbe9e7" stroke="#a8322d"/>
+          <text x="785" y="68" font-weight="600" fill="#a8322d">Create · Preview · Export</text>
+          <text x="785" y="88" fill="#1a1f1c">needs Manage to build</text>
+        </g>
+        <line x1="200" y1="75" x2="231" y2="75" stroke="#5b665f" stroke-width="2" marker-end="url(#a1)"/>
+        <line x1="425" y1="75" x2="456" y2="75" stroke="#5b665f" stroke-width="2" marker-end="url(#a1)"/>
+        <line x1="650" y1="75" x2="681" y2="75" stroke="#5b665f" stroke-width="2" marker-end="url(#a1)"/>
+      </svg>
+      <table style="margin-top:8px">
+        <tr><th>Permission (Admin Roles → Manage permissions → Organisation)</th><th>Lets the admin</th><th>Given to</th></tr>
+        <tr><td><strong>View Organisation Reports</strong><br><code>admin:organisation:reports:view</code></td><td>See the Reports menu, open reports, preview, export</td><td>IW Owner</td></tr>
+        <tr><td><strong>Manage Organisation Reports</strong><br><code>admin:organisation:reports:manage</code></td><td>Also create, edit, duplicate and delete custom reports and reporting profiles</td><td>IW Owner</td></tr>
+      </table>
+      <p class="muted" style="margin-top:8px">Other admin roles can be given these later in Admin → System → Admin Roles. An admin without them gets "Access Denied", and the API refuses them too.</p>
+      <h3>Steps</h3>
+      <ol class="steps">
+        <li>Admin portal → <strong>Organisation → Reports</strong>. You see "Choose an organisation".</li>
+        <li>Choose a test organisation, e.g. <strong>Dunnewin United</strong>. The page says "Reports for Dunnewin United" above the custom reports list.</li>
+        <li>Click <strong>Create custom report</strong> → <strong>Users</strong>. Tick a few columns (try Deletion reason and Deleted on) → <strong>Show preview</strong>. Rows load.</li>
+        <li>Fill in a title and click <strong>Create report</strong>. It opens the saved report. Try <strong>Export</strong>.</li>
+        <li>Switch to another organisation in the sidebar. The list now shows that organisation's reports, not the previous one's.</li>
+        <li>In the organisation portal (Incognito), sign in as the owner of the same organisation → Reports → Custom reports. The report you created as admin is there.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>2. Why someone was deleted</h2>
+      <table>
+        <tr><th>Where</th><th>What you see now</th></tr>
+        <tr><td>Admin → Users → Deleted tab → <strong>View</strong> on a row</td><td>A red box at the top: <strong>Date deleted</strong>, <strong>Deletion cause</strong> (User request or Information and Records Management policy) and <strong>Deletion reason</strong> (the text typed in the delete form).</td></tr>
+        <tr><td>Reports (any user-related report)</td><td>New columns <strong>Deletion reason</strong> and <strong>Deleted on</strong>, next to Deletion cause.</td></tr>
+      </table>
+      <h3>Steps</h3>
+      <ol class="steps">
+        <li>Delete a <em>test</em> user from Admin → Users with a reason, e.g. "Testing deletion reason".</li>
+        <li>Deleted tab → View that user. The box shows today's date, User request and your reason.</li>
+        <li>Build a Users report with Status = Deleted and add Deletion reason and Deleted on. The same reason and date appear.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>3. IOSH certificates</h2>
+      <div class="grid2">
+        <div class="box">
+          <span class="tag done">Tabs back</span>
+          <p style="margin-top:8px">Admin → Certification → IOSH → <strong>View Certificates</strong> has <strong>Active / Inactive / Archived / Deleted certificates</strong> tabs again. An earlier merge had removed them.</p>
+        </div>
+        <div class="box live">
+          <span class="tag locked">Delete is permanent</span>
+          <p style="margin-top:8px"><strong>Delete</strong> on a certificate now removes the PDF from S3 storage. The row stays on the Deleted tab as a record that it existed, but the file can no longer be downloaded.</p>
+        </div>
+      </div>
+      <p class="muted" style="margin-top:10px">This is the manual Delete button only. Deleting a <em>user</em> still keeps their IOSH/NEBOSH certificates until the 6-year policy removes them. The records policy test mode still only hides files, so policy deletions stay restorable.</p>
+      <h3>Steps</h3>
+      <ol class="steps">
+        <li>Open View Certificates. Four tabs show with counts.</li>
+        <li>On a <em>test</em> certificate: ⋮ → <strong>Set inactive</strong>. It moves to Inactive. Then <strong>Archive</strong>; it moves to Archived. Then <strong>Unarchive</strong>.</li>
+        <li>On a test certificate you don't need: ⋮ → <strong>Delete</strong> → confirm. It moves to the Deleted tab and has no Download action.</li>
+        <li>(Developer) Check the S3 bucket: the PDF at that path is gone.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>4. Dark mode</h2>
+      <svg viewBox="0 0 900 120" role="img" aria-label="Before navy page and blue-grey sidebar, after matching warm near-black">
+        <g font-size="13">
+          <text x="10" y="18" font-weight="600" fill="#1a1f1c">Before</text>
+          <rect x="10" y="28" width="90" height="80" rx="8" fill="#17171a"/>
+          <rect x="100" y="28" width="320" height="80" rx="8" fill="#000f26"/>
+          <text x="60" y="72" text-anchor="middle" fill="#ddd" font-size="11">sidebar</text>
+          <text x="260" y="72" text-anchor="middle" fill="#ddd" font-size="11">page: navy blue</text>
+          <text x="470" y="18" font-weight="600" fill="#1a1f1c">After</text>
+          <rect x="470" y="28" width="90" height="80" rx="8" fill="#161311"/>
+          <rect x="560" y="28" width="320" height="80" rx="8" fill="#0c0a09"/>
+          <rect x="478" y="50" width="74" height="16" rx="4" fill="#f97316"/>
+          <text x="515" y="62" text-anchor="middle" fill="#fff" font-size="10">active item</text>
+          <text x="720" y="72" text-anchor="middle" fill="#ddd" font-size="11">page: near-black</text>
+        </g>
+      </svg>
+      <p>The page background is near-black instead of navy. The sidebar uses the same warm colour, slightly lighter, with orange highlights instead of blue. Organisations with their own saved theme keep their colours.</p>
+      <h3>Steps</h3>
+      <ol class="steps">
+        <li>Switch the admin portal to dark mode.</li>
+        <li>Admin → Users and the Admin Panel home: no blue page background. Sidebar and page look like one design.</li>
+        <li>Switch back to light mode: nothing changed there.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Checks</h2>
+      <label class="check"><input type="checkbox" data-id="menu" /> Admin → Organisation shows <strong>Reports</strong> for an IW Owner. An admin role without the report permission does not see it, and opening <code>/admin/reports</code> says Access Denied.</label>
+      <label class="check"><input type="checkbox" data-id="choose" /> Reports asks to choose an organisation, then shows "Reports for {organisation}".</label>
+      <label class="check"><input type="checkbox" data-id="build" /> As IW Owner, a custom report can be created, previewed, saved and exported for the chosen organisation.</label>
+      <label class="check"><input type="checkbox" data-id="switch" /> Switching organisation shows that organisation's reports only.</label>
+      <label class="check"><input type="checkbox" data-id="owner-sees" /> The organisation owner sees the report the admin created.</label>
+      <label class="check"><input type="checkbox" data-id="roles" /> Admin Roles → Manage permissions lists View and Manage Organisation Reports under Organisation, and IW Owner has both ticked.</label>
+      <label class="check"><input type="checkbox" data-id="view-box" /> A deleted user's View page shows Date deleted, Deletion cause and Deletion reason.</label>
+      <label class="check"><input type="checkbox" data-id="report-cols" /> Reports offer Deletion reason and Deleted on columns, filled for deleted people.</label>
+      <label class="check"><input type="checkbox" data-id="iosh-tabs" /> IOSH View Certificates has Active, Inactive, Archived and Deleted tabs, and moving a certificate between them works.</label>
+      <label class="check"><input type="checkbox" data-id="iosh-delete" /> Deleting a certificate moves it to Deleted, and its PDF is gone from S3.</label>
+      <label class="check"><input type="checkbox" data-id="dark" /> Dark mode is near-black, not blue, and the sidebar matches the page.</label>
+      <label class="check"><input type="checkbox" data-id="org-reports" /> The organisation portal's own Reports still work as before.</label>
+    </section>
+
+    <section class="card">
+      <h2>What changed in the code</h2>
+      <table>
+        <tr><th>Area</th><th>Files</th></tr>
+        <tr><td>Admin reports</td><td><code>api/routes/reporting.php</code> (shared by <code>routes/tenant/api.php</code> and <code>routes/admin.php</code> at <code>/admin/org-reports</code>), <code>app/Support/ReportAccess.php</code>, <code>app/Enums/Admin/AdminPermissionKey.php</code>, migration <code>…_add_admin_reports_permissions_and_menu.php</code>; client <code>src/app/admin/reports/*</code>, <code>src/lib/reporting/reportsScope.js</code>, <code>src/lib/axios.js</code></td></tr>
+        <tr><td>Admin roles in an organisation</td><td><code>app/Models/User/User.php</code>: <code>adminRoles()</code> no longer hidden by the organisation scope</td></tr>
+        <tr><td>Deletion reason</td><td><code>src/app/admin/users/[id]/view/page.js</code>, <code>app/Reporting/Datasets/SharedUserColumns.php</code></td></tr>
+        <tr><td>IOSH certificates</td><td><code>…/Admin/IOSHViewCertificatesGrid/DataTable.js</code>, <code>app/Actions/Certificate/PurgeCertificateUpload.php</code>, <code>IOSHLearnersController::deleteCertificate</code></td></tr>
+        <tr><td>Dark mode</td><td><code>src/app/global.css</code>, <code>src/lib/defaultTheme.js</code></td></tr>
+        <tr><td>Tests</td><td><code>tests/Feature/Reporting/CustomReports/AdminReportAccessTest.php</code>, <code>tests/Feature/IOSH/CertificatePurgeTest.php</code></td></tr>
+      </table>
+    </section>
+  </div>
+  <script>
+    const key = 'testing-test-85-followups';
+    const boxes = document.querySelectorAll('input[type="checkbox"][data-id]');
+    const saved = JSON.parse(localStorage.getItem(key) || '{}');
+    boxes.forEach((box) => {
+      box.checked = Boolean(saved[box.dataset.id]);
+      box.addEventListener('change', () => {
+        const next = JSON.parse(localStorage.getItem(key) || '{}');
+        next[box.dataset.id] = box.checked;
+        localStorage.setItem(key, JSON.stringify(next));
+      });
+    });
+  </script>
+</body>
+</html>
