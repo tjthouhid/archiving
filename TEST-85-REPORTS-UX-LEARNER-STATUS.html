@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin reports switcher + IOSH learner status</title>
+  <style>
+    :root { --bg: #f6f7f4; --card: #fff; --ink: #1a1f1c; --muted: #5b665f; --line: #d9e0da; --green: #1f7a4d; --green-bg: #e6f4ec; --amber: #9a6200; --amber-bg: #fff4dc; --red: #a8322d; --red-bg: #fbe9e7; --blue: #1d4e89; --blue-bg: #e8f0fb; --shadow: 0 10px 30px rgba(26, 31, 28, 0.06); --font: "Segoe UI", system-ui, sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--font); color: var(--ink); background: radial-gradient(circle at top left, #eef5ff 0, transparent 28%), var(--bg); line-height: 1.5; }
+    .wrap { max-width: 940px; margin: 0 auto; padding: 28px 18px 64px; }
+    header.hero { background: linear-gradient(135deg, #173a2f 0%, #1d4e89 100%); color: #fff; border-radius: 22px; padding: 28px; box-shadow: var(--shadow); margin-bottom: 22px; }
+    header.hero h1 { margin: 0 0 8px; font-size: clamp(1.5rem, 3vw, 2rem); }
+    header.hero p { margin: 0; opacity: 0.92; }
+    header.hero a { color: #fff; }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .pill { font-size: 0.82rem; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.16); }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px 20px; box-shadow: var(--shadow); margin-bottom: 14px; }
+    h2 { margin: 0 0 10px; font-size: 1.15rem; }
+    h3 { margin: 16px 0 6px; font-size: 1rem; }
+    p { margin: 0 0 10px; }
+    .muted { color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
+    th, td { text-align: left; padding: 8px 10px; border-top: 1px solid var(--line); vertical-align: top; }
+    th { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); border-top: 0; }
+    .tag { display: inline-block; font-size: 0.78rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+    .tag.done { background: var(--green-bg); color: var(--green); }
+    .tag.test { background: var(--amber-bg); color: var(--amber); }
+    .tag.locked { background: var(--red-bg); color: var(--red); }
+    .tag.info { background: var(--blue-bg); color: var(--blue); }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .box { border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+    .box.test { border-color: #f0d59a; background: #fffbf1; }
+    .box.live { border-color: #efc2bd; background: #fff7f6; }
+    .box ul { margin: 6px 0 0; padding-left: 18px; }
+    pre { background: #111a16; color: #e7f2ea; border-radius: 12px; padding: 12px 14px; overflow-x: auto; font-size: 0.85rem; margin: 6px 0 12px; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88rem; overflow-wrap: anywhere; }
+    pre code { overflow-wrap: normal; }
+    p code, td code, li code { background: #eef1ee; padding: 1px 5px; border-radius: 5px; overflow-wrap: anywhere; }
+    svg { width: 100%; height: auto; display: block; }
+    .src { display: grid; grid-template-columns: 210px 1fr; gap: 6px 12px; align-items: center; font-size: 0.92rem; }
+    .bar { height: 14px; border-radius: 7px; background: linear-gradient(90deg, #1d4e89, #3b7bd0); }
+    ol.steps { margin: 0; padding-left: 20px; }
+    ol.steps li { margin-bottom: 12px; }
+    label.check { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--line); }
+    label.check:first-of-type { border-top: 0; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <h1>Admin reports switcher + IOSH learner status</h1>
+      <p>Changes after David's TEST-85 feedback: admin Reports uses only the sidebar organisation switcher, the Reports menu item has an icon, and IOSH View Certificates shows each learner's own status.</p>
+      <div class="pills">
+        <span class="pill">Reports UX</span>
+        <span class="pill">Reports menu icon</span>
+        <span class="pill">IOSH learner status</span>
+      </div>
+      <p style="margin-top: 12px;"><a href="index.html">All guides</a> · <a href="TEST-85-FOLLOWUPS.html">TEST-85 follow-ups</a> · <a href="https://github.com/IWUniverse/compliance/pull/727">PR #727</a></p>
+    </header>
+
+    <section class="card">
+      <h2>Before you start (developer)</h2>
+      <ol class="steps">
+        <li>Merge PR #727 into <code>staging</code> and rebuild the staging server.</li>
+        <li>Run the migration. It only sets the icon on the Reports menu item:
+          <pre>php artisan migrate</pre></li>
+        <li>Sign in to the admin portal as an IW Owner (the role that has <em>View Organisation Reports</em>).</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>1. Reports use the sidebar organisation switcher <span class="tag done">Built</span></h2>
+      <p>Before, the Reports page had its own organisation picker as well as the one in the sidebar, which was confusing. Now there is only one: the sidebar switcher.</p>
+      <svg viewBox="0 0 900 140" role="img" aria-label="Open Reports, open sidebar switcher, pick organisation, reports load on the same page">
+        <defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b665f"/></marker></defs>
+        <g font-size="13" text-anchor="middle">
+          <rect x="10" y="35" width="190" height="70" rx="12" fill="#e8f0fb" stroke="#1d4e89"/>
+          <text x="105" y="65" font-weight="600" fill="#1d4e89">Organisation → Reports</text>
+          <text x="105" y="85" fill="#5b665f">"Choose an organisation"</text>
+          <rect x="240" y="35" width="190" height="70" rx="12" fill="#fff4dc" stroke="#9a6200"/>
+          <text x="335" y="65" font-weight="600" fill="#9a6200">Open organisation switcher</text>
+          <text x="335" y="85" fill="#5b665f">opens the sidebar one</text>
+          <rect x="470" y="35" width="190" height="70" rx="12" fill="#fff4dc" stroke="#9a6200"/>
+          <text x="565" y="65" font-weight="600" fill="#9a6200">Pick an organisation</text>
+          <text x="565" y="85" fill="#5b665f">stays on Reports</text>
+          <rect x="700" y="35" width="190" height="70" rx="12" fill="#e6f4ec" stroke="#1f7a4d"/>
+          <text x="795" y="65" font-weight="600" fill="#1f7a4d">Its reports load</text>
+          <text x="795" y="85" fill="#5b665f">"Organisation X · Change"</text>
+        </g>
+        <g stroke="#5b665f" stroke-width="2" marker-end="url(#a1)">
+          <line x1="200" y1="70" x2="236" y2="70"/><line x1="430" y1="70" x2="466" y2="70"/><line x1="660" y1="70" x2="696" y2="70"/>
+        </g>
+      </svg>
+      <h3>Steps</h3>
+      <ol class="steps">
+        <li>In the sidebar, open <strong>Organisation</strong>. <strong>Reports</strong> now has a chart icon like the items above it.</li>
+        <li>If no organisation is chosen, click <strong>Reports</strong>. The page shows <em>Choose an organisation</em> and one button, <strong>Open organisation switcher</strong>. There is no picker on the page itself.</li>
+        <li>Click the button. The organisation switcher at the top of the sidebar opens (the sidebar expands first if it was collapsed).</li>
+        <li>Pick an organisation, for example Dunnewin United. You stay on <strong>Reports</strong> (before, switching always jumped to the dashboard). A bar shows <strong>Organisation Dunnewin United · Change</strong> and its custom reports list loads.</li>
+        <li>Click <strong>Change</strong> and pick another organisation. The list reloads with that organisation's reports. Nothing from the first organisation remains.</li>
+        <li>Go to another admin page (e.g. Users) and switch organisation there. It still goes to the dashboard as before. Only Reports keeps you on the page.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>2. IOSH View Certificates: learner status <span class="tag done">Built</span></h2>
+      <p>David asked whether a user's inactive, archived or deleted state should show in IOSH &gt; View Certificates. It now does, in its own column. It shows the <strong>learner's</strong> status, not the certificate's.</p>
+      <table>
+        <tr><th>Learner status</th><th>When</th></tr>
+        <tr><td><span class="tag done">Active</span></td><td>The learner has an active organisation membership, or no organisation at all.</td></tr>
+        <tr><td><span class="tag test">Inactive</span></td><td>The learner's membership is inactive.</td></tr>
+        <tr><td><span class="tag info">Archived</span></td><td>The learner was archived by their organisation.</td></tr>
+        <tr><td><span class="tag locked">Deleted</span></td><td>The learner was deleted (anonymised).</td></tr>
+      </table>
+      <h3>Steps</h3>
+      <ol class="steps">
+        <li>Go to <strong>Certification → IOSH → View certificates</strong>. A <strong>Learner status</strong> column appears before Course.</li>
+        <li>In an organisation, archive a learner who has an uploaded IOSH certificate. Back in View certificates, their row shows <strong>Archived</strong> and the Organisation column shows the organisation name (before, it showed N/A).</li>
+        <li>Use the column filter to show only <strong>Archived</strong>, then only <strong>Active</strong>. The list changes to match.</li>
+        <li>Restore the learner. Their row shows <strong>Active</strong> again.</li>
+      </ol>
+      <p class="muted">This only shows the status. Nothing happens to the certificate itself when a learner is archived or made inactive. What should happen is a policy question for David and Del. Deleted learners still follow TEST-85 (anonymised, certificate PDF removed).</p>
+    </section>
+
+    <section class="card">
+      <h2>3. Still open for discussion <span class="tag test">Not built</span></h2>
+      <ul>
+        <li><strong>Certificate rule for archived/inactive learners</strong>: should their certificates be archived or hidden too?</li>
+        <li><strong>Notifying learners</strong> when an owner archives or deletes them, so they can save their data to their personal learner record. Needs a decision on a grace period versus a notice only.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Checklist</h2>
+      <label class="check"><input type="checkbox" /> Reports menu item has a chart icon.</label>
+      <label class="check"><input type="checkbox" /> Reports page has no organisation picker of its own.</label>
+      <label class="check"><input type="checkbox" /> "Open organisation switcher" opens the sidebar switcher.</label>
+      <label class="check"><input type="checkbox" /> Switching organisation on Reports stays on Reports and loads that organisation's reports.</label>
+      <label class="check"><input type="checkbox" /> "Change" switches organisation and the list reloads.</label>
+      <label class="check"><input type="checkbox" /> Switching on other admin pages still goes to the dashboard.</label>
+      <label class="check"><input type="checkbox" /> IOSH View certificates shows Learner status for each row.</label>
+      <label class="check"><input type="checkbox" /> Archived learner shows Archived and their organisation name.</label>
+      <label class="check"><input type="checkbox" /> Learner status filter works.</label>
+    </section>
+
+    <section class="card">
+      <h2>What changed in code</h2>
+      <table>
+        <tr><th>File</th><th>Change</th></tr>
+        <tr><td><code>client/src/components/molecules/TenantSwitcher.js</code></td><td>Can be opened from a page; stays on Reports after a switch.</td></tr>
+        <tr><td><code>client/src/app/admin/reports/layout.js</code></td><td>Removed the page picker; empty state and "Organisation · Change" bar.</td></tr>
+        <tr><td><code>api/database/migrations/2026_12_17_100000_set_admin_reports_menu_icon.php</code></td><td>Sets the Reports menu icon to BarChart.</td></tr>
+        <tr><td><code>api/app/Http/Controllers/IOSH/IOSHLearnersController.php</code></td><td>Adds learner_status, its filter, and the organisation for inactive/archived learners.</td></tr>
+        <tr><td><code>client/…/Admin/IOSHViewCertificatesGrid/DataTable.js</code></td><td>Learner status column and filter.</td></tr>
+        <tr><td><code>api/tests/Feature/IOSH/CertificateLearnerStatusTest.php</code></td><td>Tests for each status, the filter and the filter options.</td></tr>
+      </table>
+    </section>
+  </div>
+</body>
+</html>
